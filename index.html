@@ -1326,8 +1326,8 @@ footer .footer-logo { font-family: var(--display); font-size: 1.5rem; color: var
   </div>
 
   <div class="chart-wrap fade-in">
-    <div class="chart-title">Nemotron 3 — Intelligence vs Throughput Trade-offs</div>
-    <canvas id="nemotronChart" height="350"></canvas>
+    <div class="chart-title" style="margin-bottom: 0;">Nemotron 3 — Intelligence vs Throughput Trade-offs</div>
+    <canvas id="nemotronChart" height="400"></canvas>
   </div>
 </section>
 
@@ -1786,12 +1786,12 @@ new Chart(document.getElementById('nemotronChart'), {
   },
   options: {
     responsive: true,
-    layout: { padding: { top: 20 } },
+    layout: { padding: { top: 10 } },
     plugins: {
       legend: {
         position: 'top',
         labels: {
-          padding: 30,
+          padding: 25,
           color: '#888',
           font: { family: "'JetBrains Mono', monospace", size: 10 }
         }
@@ -1804,7 +1804,7 @@ new Chart(document.getElementById('nemotronChart'), {
         title: { display: true, text: 'Intelligence Score' },
         grid: { color: '#2a2a2a' },
         min: 65,
-        max: 105,
+        max: 115,
         ticks: { stepSize: 5 }
       }
     }
