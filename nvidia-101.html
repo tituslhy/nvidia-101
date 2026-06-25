@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NVIDIA 101 — The Company That Owns the Engine Underneath All of AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --green: #76B900;
+  --green-dim: #4a7500;
+  --green-glow: rgba(118,185,0,0.15);
+  --green-glow-strong: rgba(118,185,0,0.3);
+  --bg: #0d0d0d;
+  --bg-card: #141414;
+  --bg-card2: #1a1a1a;
+  --border: #2a2a2a;
+  --text: #f0f0f0;
+  --text-secondary: #888;
+  --text-dim: #555;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Space Grotesk', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(13,13,13,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--green);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.nav-links {
+  display: flex; gap: 0.25rem;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+.nav-links a:hover { color: var(--green); background: var(--green-glow); }
+.nav-hamburger {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  color: var(--text); font-size: 1.4rem;
+  padding: 0.4rem;
+}
+.nav-mobile-menu {
+  display: none;
+  position: fixed; top: 56px; left: 0; right: 0;
+  background: rgba(13,13,13,0.98);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  flex-direction: column; gap: 0.5rem;
+  z-index: 99;
+}
+.nav-mobile-menu.open { display: flex; }
+.nav-mobile-menu a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-family: var(--mono);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s;
+}
+.nav-mobile-menu a:hover { color: var(--green); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 8rem 2rem 4rem;
+  position: relative; overflow: hidden;
+}
+#gpu-canvas {
+  position: absolute; inset: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; }
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--green);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 7vw, 6rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+}
+.hero-title .green { color: var(--green); }
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+}
+.hero-quote {
+  border-left: 3px solid var(--green);
+  padding: 1rem 1.5rem;
+  background: var(--green-glow);
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 3rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  max-width: 700px;
+  font-size: 0.95rem;
+}
+.hero-meta {
+  display: flex; gap: 2rem; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.hero-meta span strong { color: var(--green); }
+.hero-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem; margin-top: 3rem;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: border-color 0.2s, background 0.2s;
+}
+.stat-card:hover { border-color: var(--green); background: var(--green-glow); }
+.stat-num {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.4rem;
+  font-family: var(--mono);
+}
+
+/* ── TOC ── */
+.toc-section {
+  padding: 4rem 2rem;
+  max-width: 900px; margin: 0 auto;
+}
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.toc-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  color: var(--text);
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.toc-item:hover {
+  border-color: var(--green);
+  background: var(--green-glow);
+  transform: translateY(-1px);
+}
+.toc-num {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  min-width: 28px;
+  padding-top: 2px;
+}
+.toc-title { font-size: 0.85rem; font-weight: 500; }
+.toc-sub { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.2rem; }
+
+/* ── SECTIONS ── */
+.section {
+  padding: 5rem 2rem;
+  max-width: 900px; margin: 0 auto;
+}
+.section-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0 2rem;
+}
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+.section-tagline {
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+}
+.prose p { margin-bottom: 1.25rem; color: var(--text-secondary); }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--text); }
+
+/* ── CALLOUT ── */
+.callout {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--green);
+  border-radius: 0 10px 10px 0;
+  padding: 1.25rem 1.5rem;
+  margin: 2rem 0;
+}
+.callout-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--green);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.callout p { color: var(--text-secondary); font-size: 0.9rem; }
+.callout p strong { color: var(--text); }
+
+/* ── QUOTE ── */
+blockquote {
+  border-left: 3px solid var(--green);
+  padding: 1rem 1.5rem;
+  background: var(--green-glow);
+  border-radius: 0 8px 8px 0;
+  margin: 2rem 0;
+  font-style: italic;
+  color: var(--text-secondary);
+}
+blockquote cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-style: normal;
+  font-size: 0.8rem;
+  font-family: var(--mono);
+  color: var(--green);
+}
+
+/* ── DIAGRAMS ── */
+.diagram-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 2rem 0;
+  overflow-x: auto;
+}
+.diagram-title {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* CPU vs GPU diagram */
+.cpu-gpu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+@media(max-width:600px) { .cpu-gpu-grid { grid-template-columns: 1fr; } }
+.cpu-box, .gpu-box {
+  border-radius: 8px;
+  padding: 1.25rem;
+  text-align: center;
+}
+.cpu-box { background: rgba(100,100,255,0.08); border: 1px solid rgba(100,100,255,0.3); }
+.gpu-box { background: var(--green-glow); border: 1px solid rgba(118,185,0,0.3); }
+.core-grid { display: grid; gap: 4px; margin: 1rem auto; width: fit-content; }
+.core {
+  width: 28px; height: 28px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem; font-family: var(--mono);
+  transition: background 0.3s;
+}
+.core.cpu-core { background: rgba(100,100,255,0.4); color: #aaf; border: 1px solid rgba(100,100,255,0.5); }
+.core.gpu-core { background: rgba(118,185,0,0.3); color: #9c0; border: 1px solid rgba(118,185,0,0.4); }
+.core.gpu-core.active { background: var(--green); color: #000; }
+.box-label { font-family: var(--display); font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
+.box-sub { font-size: 0.75rem; color: var(--text-secondary); }
+
+/* CUDA Stack */
+.stack-diagram { display: flex; flex-direction: column; gap: 0; max-width: 480px; margin: 0 auto; }
+.stack-layer {
+  padding: 0.85rem 1.25rem;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.85rem;
+  transition: background 0.2s;
+  cursor: default;
+}
+.stack-layer:first-child { border-radius: 8px 8px 0 0; }
+.stack-layer:last-child { border-radius: 0 0 8px 8px; }
+.stack-layer:hover { background: var(--green-glow); }
+.stack-layer-name { font-weight: 600; }
+.stack-layer-example { font-family: var(--mono); font-size: 0.7rem; color: var(--text-secondary); }
+.stack-layer.l0 { background: rgba(118,185,0,0.08); border-color: rgba(118,185,0,0.4); }
+.stack-layer.l1 { background: rgba(118,185,0,0.06); }
+.stack-layer.l2 { background: rgba(118,185,0,0.04); }
+.stack-layer.l3 { background: rgba(118,185,0,0.03); }
+.stack-layer.l4 { background: rgba(118,185,0,0.02); }
+.stack-layer.l5 { background: rgba(118,185,0,0.01); }
+.stack-arrow {
+  text-align: center;
+  color: var(--green);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.15rem 0;
+}
+
+/* Timeline */
+.timeline { position: relative; padding-left: 2rem; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2px; background: linear-gradient(to bottom, var(--green), var(--green-dim), transparent);
+}
+.timeline-item {
+  position: relative; margin-bottom: 2rem;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute; left: -2.35rem; top: 0.4rem;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px var(--green-glow);
+}
+.timeline-year {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.08em;
+}
+.timeline-event { font-weight: 600; margin-bottom: 0.25rem; font-size: 0.9rem; }
+.timeline-detail { font-size: 0.82rem; color: var(--text-secondary); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 2rem 0; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th {
+  background: var(--bg-card2);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 2px solid var(--green);
+}
+td {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+td strong { color: var(--text); }
+tr:hover td { background: var(--green-glow); }
+.badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.badge-green { background: rgba(118,185,0,0.2); color: var(--green); }
+.badge-red { background: rgba(255,80,80,0.15); color: #ff6b6b; }
+.badge-yellow { background: rgba(255,200,0,0.15); color: #ffc800; }
+.badge-blue { background: rgba(80,120,255,0.15); color: #7090ff; }
+
+/* Cards grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card:hover { border-color: var(--green); transform: translateY(-2px); }
+.card-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+.card-title { font-family: var(--display); font-weight: 600; margin-bottom: 0.5rem; font-size: 0.95rem; }
+.card-text { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Chart containers */
+.chart-wrap {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 2rem 0;
+}
+.chart-title {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+/* NIM diagram */
+.nim-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.nim-option {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.nim-option:hover { border-color: var(--green); }
+.nim-option-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.nim-option-title { font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.nim-option-desc { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.6; }
+.nim-option-time {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: var(--green-glow);
+  color: var(--green);
+}
+
+/* Export controls timeline */
+.export-timeline {
+  display: flex; flex-direction: column; gap: 0;
+  margin: 1.5rem 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.export-row {
+  display: grid; grid-template-columns: 100px 120px 1fr;
+  gap: 0; border-bottom: 1px solid var(--border);
+  align-items: stretch;
+}
+.export-row:last-child { border-bottom: none; }
+.export-year {
+  font-family: var(--mono); font-size: 0.75rem;
+  color: var(--green); padding: 0.75rem 1rem;
+  background: var(--bg-card2);
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; font-weight: 600;
+}
+.export-chip {
+  font-family: var(--mono); font-size: 0.72rem;
+  padding: 0.75rem 0.75rem;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; color: var(--text-secondary);
+}
+.export-event {
+  font-size: 0.8rem; padding: 0.75rem 1rem;
+  display: flex; align-items: center; color: var(--text-secondary);
+}
+.export-row.ban .export-year { color: #ff6b6b; }
+.export-row.approve .export-year { color: var(--green); }
+.export-row.chaos .export-year { color: #ffc800; }
+@media(max-width:600px) {
+  .export-timeline { display: none; }
+}
+.export-mobile {
+  display: none;
+}
+@media(max-width:600px) {
+  .export-mobile { display: block; }
+  .export-mobile-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    background: var(--bg-card);
+  }
+  .export-mobile-year {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--green);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .export-mobile-chip {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-bottom: 0.35rem;
+  }
+  .export-mobile-event {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
+}
+
+/* Competitor bars */
+.competitor-bars { margin: 1.5rem 0; }
+.comp-row { margin-bottom: 1.25rem; }
+.comp-name { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; display: flex; justify-content: space-between; align-items: center; }
+.comp-bar-wrap { background: var(--bg-card2); border-radius: 4px; height: 10px; overflow: hidden; }
+.comp-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.comp-pct { font-family: var(--mono); font-size: 0.7rem; color: var(--text-secondary); }
+
+/* Cluster diagram */
+.cluster-diagram {
+  background: var(--bg-card2);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+}
+.cluster-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  margin-bottom: 0.75rem; flex-wrap: wrap;
+}
+.cluster-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+.cluster-box.green { border-color: var(--green); color: var(--green); background: var(--green-glow); }
+.cluster-box.blue { border-color: #5080ff; color: #7090ff; background: rgba(80,120,255,0.1); }
+.cluster-box.yellow { border-color: #ffc800; color: #ffc800; background: rgba(255,200,0,0.1); }
+.cluster-arrow { color: var(--text-dim); font-size: 0.9rem; }
+.cluster-label { font-family: var(--mono); font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; min-width: 80px; }
+
+/* Footer */
+footer {
+  padding: 4rem 2rem;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-family: var(--mono);
+}
+footer .footer-logo { font-family: var(--display); font-size: 1.5rem; color: var(--green); font-weight: 700; margin-bottom: 0.5rem; }
+
+/* Nemotron family */
+.nemotron-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2rem 0;
+}
+@media(max-width:600px) { .nemotron-grid { grid-template-columns: 1fr; } }
+.nem-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.nem-card:hover { border-color: var(--green); transform: translateY(-2px); }
+.nem-name { font-family: var(--display); font-weight: 700; font-size: 1.1rem; color: var(--green); }
+.nem-size { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); margin: 0.25rem 0; }
+.nem-use { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; }
+.nem-run { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); margin-top: 0.5rem; }
+.nem-stat { 
+  margin-top: 0.75rem; 
+  font-family: var(--mono); font-size: 0.7rem;
+  padding: 0.3rem 0.5rem;
+  background: var(--green-glow);
+  border-radius: 4px;
+  color: var(--green);
+  display: inline-block;
+}
+
+/* Progress/insight boxes */
+.insight-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem; margin: 1.5rem 0;
+}
+.insight-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.82rem;
+}
+.insight-label { font-family: var(--mono); font-size: 0.65rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.insight-val { font-family: var(--display); font-size: 1.2rem; font-weight: 700; color: var(--text); }
+.insight-note { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+/* GPU Architecture Gens */
+.gen-table { margin: 2rem 0; }
+.gen-row {
+  display: grid;
+  grid-template-columns: 100px 100px 1fr 100px;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+@media(max-width:550px) {
+  .gen-row { grid-template-columns: 80px 80px 1fr; }
+  .gen-price { display: none; }
+}
+.gen-row:first-child { background: var(--bg-card2); border-radius: 8px 8px 0 0; }
+.gen-row:last-child { border-bottom: none; border-radius: 0 0 8px 8px; }
+.gen-cell {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.8rem;
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center;
+}
+.gen-cell:last-child { border-right: none; }
+.gen-cell.header { font-family: var(--mono); font-size: 0.65rem; color: var(--green); text-transform: uppercase; letter-spacing: 0.08em; }
+.gen-row:not(:first-child):hover .gen-cell { background: var(--green-glow); }
+
+/* Section nav dots */
+.section-progress {
+  position: fixed; right: 1.5rem; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 0.5rem;
+  z-index: 50;
+}
+@media(max-width:768px) { .section-progress { display: none; } }
+.progress-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.progress-dot:hover { background: var(--green); transform: scale(1.4); }
+.progress-dot.active { background: var(--green); transform: scale(1.3); }
+
+/* Verdict cards */
+.verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 2rem 0; }
+@media(max-width:600px) { .verdict-grid { grid-template-columns: 1fr; } }
+.verdict-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+.verdict-card.bull { border-top: 3px solid var(--green); }
+.verdict-card.bear { border-top: 3px solid #ff6b6b; }
+.verdict-card-title { font-family: var(--display); font-weight: 700; font-size: 1rem; margin-bottom: 1rem; }
+.verdict-card.bull .verdict-card-title { color: var(--green); }
+.verdict-card.bear .verdict-card-title { color: #ff6b6b; }
+.verdict-point {
+  display: flex; gap: 0.5rem; align-items: flex-start;
+  margin-bottom: 0.5rem; font-size: 0.82rem; color: var(--text-secondary);
+}
+.verdict-point::before { content: '→'; color: var(--green); min-width: 16px; font-family: var(--mono); }
+.verdict-card.bear .verdict-point::before { color: #ff6b6b; }
+
+/* Responsive */
+@media(max-width:768px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; align-items: center; }
+  .section { padding: 3.5rem 1.25rem; }
+  .section-divider { margin: 0 1.25rem; }
+  .hero { padding: 5rem 1.25rem 3rem; }
+  .toc-section { padding: 3rem 1.25rem; }
+  footer { padding: 3rem 1.25rem; }
+}
+
+/* Scroll animations */
+.fade-in {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">NVIDIA 101</a>
+  <ul class="nav-links">
+    <li><a href="#origin">Origin</a></li>
+    <li><a href="#gpu">GPU</a></li>
+    <li><a href="#cuda">CUDA</a></li>
+    <li><a href="#hardware">Hardware</a></li>
+    <li><a href="#software">Software</a></li>
+    <li><a href="#nim">NIM</a></li>
+    <li><a href="#nemotron">Nemotron</a></li>
+    <li><a href="#fullstack">Full Stack</a></li>
+    <li><a href="#china">China</a></li>
+    <li><a href="#competitors">Competitors</a></li>
+    <li><a href="#verdict">Verdict</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" aria-label="Menu">☰</button>
+</nav>
+
+<div class="nav-mobile-menu" id="mobile-menu">
+  <a href="#origin" onclick="closeMobile()">01 · Origin Story</a>
+  <a href="#gpu" onclick="closeMobile()">02 · What Is A GPU</a>
+  <a href="#cuda" onclick="closeMobile()">03 · CUDA Moat</a>
+  <a href="#hardware" onclick="closeMobile()">04 · Hardware Stack</a>
+  <a href="#software" onclick="closeMobile()">05 · Software Stack</a>
+  <a href="#nim" onclick="closeMobile()">06 · NIM</a>
+  <a href="#nemotron" onclick="closeMobile()">07 · Nemotron</a>
+  <a href="#fullstack" onclick="closeMobile()">08 · Full Stack Play</a>
+  <a href="#china" onclick="closeMobile()">09 · China Shitshow</a>
+  <a href="#competitors" onclick="closeMobile()">10 · Competitors</a>
+  <a href="#verdict" onclick="closeMobile()">11 · Verdict</a>
+</div>
+
+<!-- Section progress dots -->
+<div class="section-progress" id="progress-dots"></div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="gpu-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Practitioner's Intelligence Report · June 2026</p>
+    <h1 class="hero-title">The Company That Owns the<br><span class="green">Engine Underneath</span><br>All of AI</h1>
+    <p class="hero-subtitle">From a Denny's booth with $40,000 to the most important company in the most important technology of our time. The complete NVIDIA story.</p>
+    <blockquote style="margin-bottom:2rem">
+      "You've never bought an NVIDIA chip. You probably don't know what a GPU looks like in person. But every time you talk to Claude, ChatGPT, Gemini, or any AI that exists — you just rented Jensen Huang's hardware. He is in the room every single time."
+      <cite>— Titus, 2026</cite>
+    </blockquote>
+    <div class="hero-meta">
+      <span>📍 Written <strong>for Titus</strong></span>
+      <span>📅 <strong>June 2026</strong></span>
+      <span>⏱ <strong>~60 min read</strong></span>
+      <span>🧠 <strong>11 sections</strong></span>
+    </div>
+    <div class="hero-stats fade-in">
+      <div class="stat-card"><div class="stat-num">$5T</div><div class="stat-label">Peak market cap Oct 2025</div></div>
+      <div class="stat-card"><div class="stat-num">$130B</div><div class="stat-label">FY2025 revenue</div></div>
+      <div class="stat-card"><div class="stat-num">86%</div><div class="stat-label">AI data centre GPU market share</div></div>
+      <div class="stat-card"><div class="stat-num">5M+</div><div class="stat-label">CUDA developers worldwide</div></div>
+      <div class="stat-card"><div class="stat-num">32yrs</div><div class="stat-label">Jensen Huang as CEO</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TOC -->
+<section class="toc-section fade-in" id="toc">
+  <p class="section-eyebrow">What's Inside</p>
+  <h2 class="section-title">11 Sections. One Story.</h2>
+  <div class="toc-grid">
+    <a href="#origin" class="toc-item"><span class="toc-num">01</span><div><div class="toc-title">Origin Story</div><div class="toc-sub">Denny's, Sega, a tattoo, and the accidental AI empire</div></div></a>
+    <a href="#gpu" class="toc-item"><span class="toc-num">02</span><div><div class="toc-title">What Is A GPU</div><div class="toc-sub">Why 10,000 idiots beat one genius for AI training</div></div></a>
+    <a href="#cuda" class="toc-item"><span class="toc-num">03</span><div><div class="toc-title">CUDA — The Real Moat</div><div class="toc-sub">The programming language nobody wanted that built a $5T company</div></div></a>
+    <a href="#hardware" class="toc-item"><span class="toc-num">04</span><div><div class="toc-title">The Hardware Stack</div><div class="toc-sub">Hopper, Blackwell, Vera Rubin — and why EC2 GPU bills hurt</div></div></a>
+    <a href="#software" class="toc-item"><span class="toc-num">05</span><div><div class="toc-title">The Software Stack</div><div class="toc-sub">RAPIDS, NeMo, TensorRT, Triton — the layer above the chip</div></div></a>
+    <a href="#nim" class="toc-item"><span class="toc-num">06</span><div><div class="toc-title">NVIDIA NIM</div><div class="toc-sub">The direct answer to every 3-day AWS support call</div></div></a>
+    <a href="#nemotron" class="toc-item"><span class="toc-num">07</span><div><div class="toc-title">Nemotron</div><div class="toc-sub">Why a chip company built its own LLMs (and gave them away)</div></div></a>
+    <a href="#fullstack" class="toc-item"><span class="toc-num">08</span><div><div class="toc-title">The Full Stack Play</div><div class="toc-sub">From selling chips to selling AI factories to nations</div></div></a>
+    <a href="#china" class="toc-item"><span class="toc-num">09</span><div><div class="toc-title">The China Shitshow</div><div class="toc-sub">Export controls, smuggled H100s, Huawei, and DeepSeek</div></div></a>
+    <a href="#competitors" class="toc-item"><span class="toc-num">10</span><div><div class="toc-title">The Competitors</div><div class="toc-sub">AMD, Google TPUs, Trainium, Huawei — honest assessment</div></div></a>
+    <a href="#verdict" class="toc-item"><span class="toc-num">11</span><div><div class="toc-title">The Honest Verdict</div><div class="toc-sub">Bull case, bear case, and Titus's take</div></div></a>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 1: ORIGIN -->
+<section class="section fade-in" id="origin">
+  <p class="section-eyebrow">Section 01</p>
+  <h2 class="section-title">Origin Story</h2>
+  <p class="section-tagline">Three guys. A Denny's booth. $40,000. The most unfundable idea in Silicon Valley.</p>
+
+  <blockquote>
+    "Three guys walk into a Denny's. One used to wash dishes there. Thirty years later, that same Denny's has a plaque on the booth. The inscription: 'The booth that launched a trillion-dollar company.' Jensen probably tipped well."
+    <cite>— Titus, 2026</cite>
+  </blockquote>
+
+  <div class="prose">
+    <p>Jensen Huang was born February 17, 1963 in Taiwan, sent to a Kentucky reform school at age 9 (the first Chinese students there), lifted weights with a 17-year-old ex-convict, graduated Oregon State at 16, earned a Stanford master's while raising two kids, and designed AMD chips before ending up at LSI Logic — where he met Chris Malachowsky and Curtis Priem from Sun Microsystems.</p>
+    <p>The three met regularly at a Denny's in East San Jose, where Jensen had previously worked his way from dishwasher to waiter. He chose it because it had "all the coffee you could drink and no one could chase you out." On January 25, 1993, with $40,000 in the bank (equivalent to ~$89K today), they incorporated NVIDIA. Jensen described it as having "approximately 0% chance of success."</p>
+  </div>
+
+  <div class="timeline fade-in" style="margin:2.5rem 0">
+    <div class="timeline-item">
+      <div class="timeline-year">1993</div>
+      <div class="timeline-event">Founded at Denny's</div>
+      <div class="timeline-detail">$40K, 3 founders, one delusional amount of confidence. First product name considered: NVision — already taken by a toilet paper company.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1996</div>
+      <div class="timeline-event">Sega nearly killed them</div>
+      <div class="timeline-detail">Bet on quadrilateral geometry. Microsoft standardised on triangles. Sega walked. 70% of staff laid off. Jensen pivoted in 9 months instead of the industry-standard 18-24.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1997</div>
+      <div class="timeline-event">RIVA 128 — 1M units in 4 months</div>
+      <div class="timeline-detail">First hit product. First proof that the company could execute at volume. The culture of brutal intellectual honesty over ego was cemented here.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1999</div>
+      <div class="timeline-event">GeForce 256 — NVIDIA coins "GPU"</div>
+      <div class="timeline-detail">Marketed as "the world's first GPU." They didn't invent the category — they named it. 3dfx goes bankrupt. NVIDIA buys their patents and engineers for $70M.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2001</div>
+      <div class="timeline-event">Xbox deal — $200M advance</div>
+      <div class="timeline-detail">Microsoft chose NVIDIA to power the Xbox. An entire generation of game developers learned NVIDIA's architecture. The developer flywheel begins.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2006</div>
+      <div class="timeline-event">CUDA launched + AMD tried to acquire NVIDIA</div>
+      <div class="timeline-detail">Jensen invested $1B in a programming language nobody asked for. Simultaneously, AMD offered to buy NVIDIA — Jensen said "only if I'm CEO of the combined company." AMD walked and bought ATI instead.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2012</div>
+      <div class="timeline-event">AlexNet — the accidental pivot</div>
+      <div class="timeline-detail">A PhD student named Alex Krizhevsky trained AlexNet on two GTX 580 gaming cards in his parents' bedroom. It beat every human-expert algorithm ever written. The AI era began on gaming hardware Jensen never designed for AI.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2025</div>
+      <div class="timeline-event">First $5 trillion public company</div>
+      <div class="timeline-detail">October 2025. The Denny's booth now has a plaque. Jensen has an NVIDIA logo tattoo he got when the stock hit $100. It now trades at a number that would have been considered science fiction then.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">🔶 The CUDA Story In One Line</div>
+    <p>In 2006, Jensen refused to let AMD buy NVIDIA specifically because he planned to lock NVIDIA's GPU to a proprietary software ecosystem. He then launched CUDA — which nobody wanted — and spent $1 billion waiting for the world to discover it needed it. That wait took 6 years. The payoff was $5 trillion.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 2: GPU -->
+<section class="section fade-in" id="gpu">
+  <p class="section-eyebrow">Section 02</p>
+  <h2 class="section-title">What the Hell Is a GPU</h2>
+  <p class="section-tagline">Why a chip built for video games ended up training every AI model on the planet.</p>
+
+  <div class="diagram-container fade-in">
+    <div class="diagram-title">CPU vs GPU — The Core Architecture Difference</div>
+    <div class="cpu-gpu-grid">
+      <div class="cpu-box">
+        <div class="box-label" style="color:#8080ff">CPU</div>
+        <div class="box-sub">The Brilliant Generalist</div>
+        <div class="core-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+          <div class="core cpu-core">PhD</div>
+        </div>
+        <div class="box-sub" style="margin-top:0.75rem">8–64 powerful cores<br>Branch prediction, caching, out-of-order execution<br>3–5 GHz clock speed<br><strong style="color:#8080ff">Sequential mastery</strong></div>
+      </div>
+      <div class="gpu-box">
+        <div class="box-label" style="color:var(--green)">GPU</div>
+        <div class="box-sub">The Disciplined Specialist</div>
+        <div class="core-grid" id="gpu-core-grid" style="grid-template-columns:repeat(10,1fr)">
+        </div>
+        <div class="box-sub" style="margin-top:0.75rem">Thousands of simple cores<br>No branch prediction, tiny cache<br>1–2 GHz clock speed<br><strong style="color:var(--green)">Parallel domination</strong></div>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.78rem;color:var(--text-secondary);margin-top:1.25rem">The GPU cores above are animating — all firing simultaneously. That's the point.</p>
+  </div>
+
+  <div class="prose fade-in">
+    <p>A CPU core is a mansion — enormous, full of rooms for branch prediction, out-of-order execution, deep cache hierarchies. Each one can do anything. You can fit 64 mansions on a chip. A GPU core throws away all of that complexity and does exactly one thing: multiply two numbers. It's a parking space. You can fit 16,000 parking spaces on the same chip.</p>
+    <p><strong>Why does this matter for AI?</strong> Training a neural network is mathematically identical to rendering a video game frame. Both are fundamentally matrix multiplications — billions of multiply-and-add operations that are <em>completely independent of each other</em>. Pixel (0,0)'s colour calculation has nothing to do with pixel (1,0)'s. Weight #1's gradient has nothing to do with weight #2's. When operations are independent, you want maximum parallelism. You want 10,000 parking spaces, not 64 mansions.</p>
+    <p>Alex Krizhevsky and Ilya Sutskever noticed this in 2012. Their AlexNet model won ImageNet by a <strong>9.8 percentage point margin</strong> — trained on two gaming GPUs in a bedroom. They didn't plan to revolutionise AI. They just noticed the maths looked the same.</p>
+  </div>
+
+  <div class="insight-grid fade-in">
+    <div class="insight-box">
+      <div class="insight-label">H100 CUDA Cores</div>
+      <div class="insight-val">16,896</div>
+      <div class="insight-note">Can execute 50,000+ ops simultaneously</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Memory Bandwidth</div>
+      <div class="insight-val">3.35 TB/s</div>
+      <div class="insight-note">~4x a consumer RTX 4090</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Performance vs CPU</div>
+      <div class="insight-val">29×</div>
+      <div class="insight-note">Better performance per watt for AI</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">AlexNet Margin</div>
+      <div class="insight-val">9.8pp</div>
+      <div class="insight-note">Over 2nd place at ImageNet 2012</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">🔶 The Football Field Analogy</div>
+    <p>Painting a football field with one brilliant painter: takes all day. With 10,000 workers each painting one square centimetre simultaneously: done in seconds. The workers aren't smarter than the painter. They're just parallel. Neural network training is painting a football field. A very, very large football field. With gradients.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 3: CUDA -->
+<section class="section fade-in" id="cuda">
+  <p class="section-eyebrow">Section 03</p>
+  <h2 class="section-title">CUDA — The Real Moat</h2>
+  <p class="section-tagline">Not the chip. The programming language nobody wanted that made the chip irreplaceable.</p>
+
+  <div class="diagram-container fade-in">
+    <div class="diagram-title">The CUDA Stack — What You Actually Depend On</div>
+    <div class="stack-diagram">
+      <div class="stack-layer l0">
+        <span class="stack-layer-name" style="color:var(--green)">Your Code</span>
+        <span class="stack-layer-example">PyTorch · LlamaIndex · vLLM</span>
+      </div>
+      <div class="stack-arrow">↓</div>
+      <div class="stack-layer l1">
+        <span class="stack-layer-name">AI Libraries</span>
+        <span class="stack-layer-example">cuDNN · cuBLAS · TensorRT</span>
+      </div>
+      <div class="stack-arrow">↓</div>
+      <div class="stack-layer l2">
+        <span class="stack-layer-name">CUDA Runtime</span>
+        <span class="stack-layer-example">Memory mgmt · Kernel launch</span>
+      </div>
+      <div class="stack-arrow">↓</div>
+      <div class="stack-layer l3">
+        <span class="stack-layer-name">CUDA Compiler (nvcc)</span>
+        <span class="stack-layer-example">Translates your ops to GPU instructions</span>
+      </div>
+      <div class="stack-arrow">↓</div>
+      <div class="stack-layer l4">
+        <span class="stack-layer-name">GPU Driver</span>
+        <span class="stack-layer-example">nvidia-smi lives here</span>
+      </div>
+      <div class="stack-arrow">↓</div>
+      <div class="stack-layer l5" style="border-radius:0 0 8px 8px">
+        <span class="stack-layer-name">GPU Hardware</span>
+        <span class="stack-layer-example">H100 · B200 · Vera Rubin</span>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.78rem;color:var(--text-secondary);margin-top:1rem">You write at the top. You never touch the bottom. But every layer is NVIDIA-only.</p>
+  </div>
+
+  <div class="prose fade-in">
+    <p>CUDA is five layers, not one. The programming language is just the entry point. The real moat is in the libraries — cuDNN for deep learning primitives, cuBLAS for linear algebra, TensorRT for inference optimisation, NCCL for multi-GPU communication. These have been hand-optimised operation by operation, GPU generation by GPU generation, for <strong>18 years</strong>.</p>
+    <p>Most developers never write a line of CUDA. You write PyTorch. PyTorch calls cuDNN. cuDNN talks to the runtime. The runtime talks to the driver. The driver talks to the GPU. But every layer is NVIDIA-only — and switching means replacing all of them simultaneously.</p>
+  </div>
+
+  <blockquote class="fade-in">
+    "I once spent three days getting PyTorch to recognise a GPU on an AWS EC2 instance. Two days solo. One day with AWS tech support — three people, three time zones, one lunch break. We ran sudo rm commands that made everyone nervous. At the end of it, I had a working CUDA environment and absolutely zero desire to ever switch to AMD and do it again. That's not a software ecosystem. That's a hostage situation with good documentation."
+    <cite>— Titus, 2026 (the Illumina incident)</cite>
+  </blockquote>
+
+  <div class="insight-grid fade-in">
+    <div class="insight-box">
+      <div class="insight-label">CUDA Software Bonus</div>
+      <div class="insight-val">30–99%</div>
+      <div class="insight-note">Performance equivalent vs bare hardware specs</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Universities Teaching CUDA</div>
+      <div class="insight-val">500+</div>
+      <div class="insight-note">Worldwide. Generations of engineers default to NVIDIA.</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Investment in CUDA</div>
+      <div class="insight-val">$1B+</div>
+      <div class="insight-note">Spent before a single AI researcher cared</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">FlashAttention 3 Port</div>
+      <div class="insight-val">5 years</div>
+      <div class="insight-note">To adapt to Hopper architecture. AMD has no equivalent.</div>
+    </div>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 The Singapore Analogy</div>
+    <p>Imagine moving from Singapore to a new country. The house might be bigger and cheaper. But your GP knows your medical history, your kids' school knows their learning needs, your hawker uncle knows your usual order. Switching isn't "pack and go" — it's rebuilding 18 years of accumulated context. cuDNN is your GP. TensorRT is your kids' school. FlashAttention is your hawker uncle. NVIDIA has been building these relationships since 2006.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 4: HARDWARE -->
+<section class="section fade-in" id="hardware">
+  <p class="section-eyebrow">Section 04</p>
+  <h2 class="section-title">The Hardware Stack</h2>
+  <p class="section-tagline">Hopper → Blackwell → Vera Rubin. What GB200, HGX, DGX and NVLink actually mean. And why EC2 bills are so disgusting.</p>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 The Naming Convention</div>
+    <p>NVIDIA names GPU architectures after dead scientists. <strong>Hopper</strong> (Grace Hopper, coined "debugging") → H100/H200. <strong>Blackwell</strong> (David Blackwell, statistician) → B200/B300. <strong>Vera Rubin</strong> (dark matter astronomer) → R100. <strong>Feynman</strong> (physicist) → planned 2028. The roadmap reads like a Physics textbook.</p>
+  </div>
+
+  <div class="gen-table fade-in" style="border:1px solid var(--border);border-radius:10px;overflow:hidden">
+    <div class="gen-row">
+      <div class="gen-cell header">Architecture</div>
+      <div class="gen-cell header">Chip</div>
+      <div class="gen-cell header">Key Specs</div>
+      <div class="gen-cell header gen-price">Cloud Price</div>
+    </div>
+    <div class="gen-row">
+      <td class="gen-cell"><strong>Hopper</strong><br><span style="font-size:0.7rem;color:var(--text-dim)">2022</span></td>
+      <td class="gen-cell" style="font-family:var(--mono);font-size:0.78rem">H100<br>H200</td>
+      <td class="gen-cell" style="font-size:0.78rem;color:var(--text-secondary)">H100: 80GB HBM3, 3.35TB/s BW · H200: 141GB HBM3e, 4.8TB/s · FP8 Transformer Engine · The workhorse of the AI boom</td>
+      <td class="gen-cell gen-price"><span class="badge badge-green">~$2/hr</span></td>
+    </div>
+    <div class="gen-row">
+      <td class="gen-cell"><strong>Blackwell</strong><br><span style="font-size:0.7rem;color:var(--text-dim)">2024</span></td>
+      <td class="gen-cell" style="font-family:var(--mono);font-size:0.78rem">B200<br>B300</td>
+      <td class="gen-cell" style="font-size:0.78rem;color:var(--text-secondary)">208B transistors · FP4 native · 192-288GB HBM3e · 8TB/s BW · 15× cheaper per token than Hopper · 1,400W TDP (yes, per GPU)</td>
+      <td class="gen-cell gen-price"><span class="badge badge-yellow">~$6/hr</span></td>
+    </div>
+    <div class="gen-row">
+      <td class="gen-cell"><strong>Vera Rubin</strong><br><span style="font-size:0.7rem;color:var(--text-dim)">H2 2026</span></td>
+      <td class="gen-cell" style="font-family:var(--mono);font-size:0.78rem">R100</td>
+      <td class="gen-cell" style="font-size:0.78rem;color:var(--text-secondary)">336B transistors · 288GB HBM4 · 22TB/s BW · 50 PFLOPS FP4 · 5× Blackwell · NVLink 6 at 3.6TB/s · Fully liquid cooled</td>
+      <td class="gen-cell gen-price"><span class="badge badge-red">~$15+/hr</span></td>
+    </div>
+  </div>
+
+  <div class="diagram-container fade-in">
+    <div class="diagram-title">The System Hierarchy — From Single GPU to AI Factory</div>
+    <div class="cluster-diagram" style="background:transparent;border:none;padding:0">
+      <div class="cluster-row">
+        <span class="cluster-label">One GPU</span>
+        <div class="cluster-box green">GPU (80GB VRAM)</div>
+        <span class="cluster-arrow">→</span>
+        <span style="font-size:0.75rem;color:var(--text-secondary)">Your Illumina setup. One model, one card.</span>
+      </div>
+      <div class="cluster-row">
+        <span class="cluster-label">HGX Board</span>
+        <div class="cluster-box green">8× GPU</div>
+        <span class="cluster-arrow">+</span>
+        <div class="cluster-box blue">NVLink (900 GB/s)</div>
+        <span class="cluster-arrow">→</span>
+        <span style="font-size:0.75rem;color:var(--text-secondary)">UOB's EC2. 640GB total VRAM. Tensor parallelism.</span>
+      </div>
+      <div class="cluster-row">
+        <span class="cluster-label">DGX Server</span>
+        <div class="cluster-box green">HGX Board</div>
+        <span class="cluster-arrow">+</span>
+        <div class="cluster-box yellow">CPU + RAM + NVMe</div>
+        <span class="cluster-arrow">→</span>
+        <span style="font-size:0.75rem;color:var(--text-secondary)">Complete turnkey server. ~$300K. Your mortgage.</span>
+      </div>
+      <div class="cluster-row">
+        <span class="cluster-label">NVL72 Rack</span>
+        <div class="cluster-box green">72× GPU sockets</div>
+        <span class="cluster-arrow">+</span>
+        <div class="cluster-box blue">NVSwitch fabric</div>
+        <span class="cluster-arrow">→</span>
+        <span style="font-size:0.75rem;color:var(--text-secondary)">Rack-scale computer. 92 ExaFLOPS. Powers GPT-4 class training.</span>
+      </div>
+      <div class="cluster-row">
+        <span class="cluster-label">AI Factory</span>
+        <div class="cluster-box green">Multiple NVL72 racks</div>
+        <span class="cluster-arrow">+</span>
+        <div class="cluster-box blue">InfiniBand / Spectrum-X</div>
+        <span class="cluster-arrow">→</span>
+        <span style="font-size:0.75rem;color:var(--text-secondary)">What Anthropic, OpenAI, and Google actually operate.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose fade-in">
+    <p><strong>Why is EC2 so expensive?</strong> An H100 costs $25,000–40,000 to purchase. A DGX server (8 GPUs) costs $250,000–400,000. The cooling infrastructure for a Blackwell rack draws 40–120 kilowatts — roughly 40–120 microwave ovens running simultaneously. AWS buys thousands of these, builds the data centres, hires the support engineers (the ones who shared lunch with you on that call), and adds their margin. Then you add EBS storage costs, egress fees, and the invisible 25–40% tax of AWS's hidden billing. The price is disgusting because the hardware genuinely is expensive, the infrastructure genuinely is complex, and AWS genuinely is making a healthy profit on top.</p>
+    <p>The good news: H100 prices have fallen 75% since 2023. Specialist GPU clouds (Lambda, RunPod, Vast.ai) offer the same hardware at $1.50–2.50/hr. AWS is paying for brand, SLA, and the support team that stayed on the phone through lunch.</p>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 "Isn't It Just A Chip?"</div>
+    <p>The H100 die contains <strong>80 billion transistors</strong> on 814mm² of silicon. Each transistor is 4 nanometres. A human hair is 80,000 nanometres wide — you could fit 20,000 transistors across it. The machines that make these chips (ASML EUV lithography) cost $150–350 million each and use extreme ultraviolet light bounced off mirrors polished to within one atom of flatness. It's not just a chip. It's the most precise physical manufacturing process humanity has ever achieved, scaled to millions of units per year.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 5: SOFTWARE STACK -->
+<section class="section fade-in" id="software">
+  <p class="section-eyebrow">Section 05</p>
+  <h2 class="section-title">The Software Stack</h2>
+  <p class="section-tagline">RAPIDS, NeMo, TensorRT, Triton — the layer above the chip that turns raw compute into results.</p>
+
+  <div class="cards-grid fade-in">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">RAPIDS cuDF</div>
+      <div class="card-text">Pandas on GPU. Zero code change — add one import line, your existing pandas code runs 50–150× faster on large datasets. Groupby on 100M rows finishes before your hand leaves the mouse. Also accelerates Polars: add <code style="color:var(--green);font-family:var(--mono);font-size:0.8rem">engine='gpu'</code> to any Polars query for 13× speedup.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🍳</div>
+      <div class="card-title">NeMo Framework</div>
+      <div class="card-text">LLM training kitchen. Built on PyTorch + PyTorch Lightning. Fine-tune any LLM with LoRA, SFT, RLHF on your proprietary data. Handles multi-GPU parallelism automatically. NeMo is NOT a replacement for PyTorch — it sits on top of it, adding LLM-specific tooling and production pipelines. Amazon used NeMo to train their Titan LLMs.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏎️</div>
+      <div class="card-title">TensorRT</div>
+      <div class="card-text">Takes your trained model and converts it to a GPU-architecture-specific binary. Layer fusion, precision calibration, kernel auto-tuning. Result: 2–6× faster inference on the same hardware. TensorRT-LLM is the LLM-specific variant — with PagedAttention, speculative decoding, and FP8 kernels for Transformer models.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚦</div>
+      <div class="card-title">Triton Inference Server</div>
+      <div class="card-text">Production traffic controller. Dynamic batching (groups concurrent requests for efficient GPU use), model versioning, A/B testing, health monitoring. Supports any framework — TensorRT, PyTorch, TensorFlow, ONNX. This is what turns a model into a service that can handle 10,000 concurrent users without dying.</div>
+    </div>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 PyTorch vs NeMo — The Relationship</div>
+    <p>PyTorch is the foundation (tensors, autograd, neural net ops). PyTorch Lightning removes training boilerplate (multi-GPU, checkpointing, logging). NeMo sits on top of both — adding LLM-specific recipes (LoRA, RLHF), multi-node parallelism, and the production pipeline to NIM. <strong>You never replace PyTorch with NeMo. NeMo uses PyTorch underneath.</strong> Think of it as: PyTorch is the engine, NeMo is the car designed specifically for LLM road trips.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 6: NIM -->
+<section class="section fade-in" id="nim">
+  <p class="section-eyebrow">Section 06</p>
+  <h2 class="section-title">NVIDIA NIM</h2>
+  <p class="section-tagline">The direct answer to every 3-day AWS support call, every dead engine error, and every OOM nightmare.</p>
+
+  <blockquote class="fade-in">
+    "NIM is NVIDIA looking at every engineer who spent three days on an AWS support call getting CUDA to recognise their GPU, and saying: 'We're sorry. We fixed it. Here's a Docker container. You're welcome.'"
+    <cite>— Titus, 2026</cite>
+  </blockquote>
+
+  <div class="prose fade-in">
+    <p>At Illumina, I needed two models running on GPU: a spaCy semantic chunking model and Microsoft's LLMLingua2 (BERT-based prompt compressor). I ran <code style="color:var(--green);font-family:var(--mono)">nvidia-smi</code> and got "command not recognized." The GPU was physically in the machine. The software simply didn't know it existed. It took three days, one international support call spanning Singapore, the US, and India, a lunch break, several <code style="color:var(--green);font-family:var(--mono)">sudo rm</code> commands that made everyone nervous, and colleagues from the GIS team who backed up my block storage and watched helplessly.</p>
+    <p>NIM is one Docker container that contains the model weights, optimised TensorRT-LLM inference engine, CUDA runtime, Python environment, and an OpenAI-compatible API endpoint. It <strong>automatically detects your GPU</strong> and selects the optimal configuration. H100? FP8 profile. A10G? Different profile. RTX 4090? Different profile again. You didn't configure this. It detected, decided, configured.</p>
+  </div>
+
+  <div class="nim-options fade-in">
+    <div class="nim-option">
+      <div class="nim-option-icon">💻</div>
+      <div class="nim-option-title">Local Machine</div>
+      <div class="nim-option-desc">NVIDIA GPU + Docker + NVIDIA Container Toolkit. Pull the container, run it, model serves on port 8000. Your existing OpenAI code points here unchanged.</div>
+      <span class="nim-option-time">⏱ 15–30 min setup</span>
+    </div>
+    <div class="nim-option">
+      <div class="nim-option-icon">☁️</div>
+      <div class="nim-option-title">Cloud VM</div>
+      <div class="nim-option-desc">Spin up a GPU instance (g4dn.xlarge ~$0.50/hr). Same Docker command. NVIDIA AMIs come with driver pre-installed. Data stays in your VPC. Perfect for regulated industries.</div>
+      <span class="nim-option-time">⏱ 15–30 min setup</span>
+    </div>
+    <div class="nim-option">
+      <div class="nim-option-icon">🌐</div>
+      <div class="nim-option-title">build.nvidia.com</div>
+      <div class="nim-option-desc">Free hosted API. No GPU. No Docker. Just your NVIDIA account (which you just made 🎉). Every model in the NIM catalogue. Perfect for prototyping. OpenAI-compatible API key.</div>
+      <span class="nim-option-time">⏱ 5 min setup</span>
+    </div>
+  </div>
+
+  <div class="diagram-container fade-in">
+    <div class="diagram-title">Before NIM vs After NIM — The Illumina Comparison</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:#ff6b6b;margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em">2022 (Illumina)</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:2">
+          ❌ Install CUDA driver manually<br>
+          ❌ Match toolkit version to PyTorch<br>
+          ❌ Configure NVIDIA Container Toolkit<br>
+          ❌ <code style="color:#ff6b6b;font-family:var(--mono)">nvidia-smi: command not found</code><br>
+          ❌ Dead snake Python in Docker<br>
+          ❌ Container unfriends the GPU<br>
+          ❌ 3-day support call with lunch break<br>
+          ❌ Torch device stubbornly returns "cpu"
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:0.7rem;color:var(--green);margin-bottom:0.75rem;text-transform:uppercase;letter-spacing:0.1em">2026 (NIM)</div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:2">
+          ✅ <code style="color:var(--green);font-family:var(--mono)">docker pull nvcr.io/nim/...</code><br>
+          ✅ GPU auto-detected on startup<br>
+          ✅ Right Python, pre-configured<br>
+          ✅ CUDA runtime bundled inside<br>
+          ✅ Model weights downloaded<br>
+          ✅ TensorRT-LLM auto-optimised<br>
+          ✅ OpenAI API on port 8000<br>
+          ✅ 5 minutes. Done. Lunch not required.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-grid fade-in">
+    <div class="insight-box">
+      <div class="insight-label">Throughput vs Raw vLLM</div>
+      <div class="insight-val">2.6×</div>
+      <div class="insight-note">1,201 vs 613 tokens/sec on Llama 3.1 8B, same H100</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Cloudera Boost</div>
+      <div class="insight-val">36×</div>
+      <div class="insight-note">Performance improvement reported after NIM adoption</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Models Available</div>
+      <div class="insight-val">100+</div>
+      <div class="insight-note">Llama, DeepSeek, Nemotron, Qwen, embeddings, rerankers, ASR, TTS</div>
+    </div>
+    <div class="insight-box">
+      <div class="insight-label">Production Deploy Time</div>
+      <div class="insight-val">&lt;5 min</div>
+      <div class="insight-note">vs weeks of infrastructure work pre-NIM</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 7: NEMOTRON -->
+<section class="section fade-in" id="nemotron">
+  <p class="section-eyebrow">Section 07</p>
+  <h2 class="section-title">Nemotron</h2>
+  <p class="section-tagline">Yes, NVIDIA built their own LLMs. The reason is the cleanest strategic move in tech in years.</p>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 Why A Chip Company Builds Free LLMs</div>
+    <p>OpenAI and Anthropic can't open-source their frontier models — releasing weights would be "like setting fire to their money." Meta can, because they monetise through advertising. But NVIDIA? <strong>Every Nemotron deployment runs on NVIDIA hardware.</strong> The free model is the loss leader. The GPU cluster you need to run it is the product. Jensen ran this exact play in 2006 with CUDA. Free programming language → must buy NVIDIA chips. Free LLMs → must buy NVIDIA GPUs. Same play, thirty years of compounding.</p>
+  </div>
+
+  <div class="nemotron-grid fade-in">
+    <div class="nem-card">
+      <div class="nem-name">Nano</div>
+      <div class="nem-size">31.6B total · 3.2B active per token</div>
+      <div class="nem-use">Edge deployment, local inference, production RAG, semantic chunking</div>
+      <div class="nem-run">Runs on single consumer GPU (RTX 4090)</div>
+      <div class="nem-stat">3.3× faster than Qwen3-30B</div>
+    </div>
+    <div class="nem-card">
+      <div class="nem-name">Super</div>
+      <div class="nem-size">120B total · 12B active per token</div>
+      <div class="nem-use">Multi-agent orchestration, agentic reasoning, #1 on DeepResearch Bench</div>
+      <div class="nem-run">Single H100 minimum, 2–4 recommended</div>
+      <div class="nem-stat">7.5× faster than Qwen3.5-122B</div>
+    </div>
+    <div class="nem-card">
+      <div class="nem-name">Ultra</div>
+      <div class="nem-size">550B total · 55B active per token</div>
+      <div class="nem-use">Frontier accuracy, sovereign AI, regulated deployment</div>
+      <div class="nem-run">Multi-GPU H100/H200 cluster</div>
+      <div class="nem-stat">Score 48 — top US open-weight model</div>
+    </div>
+  </div>
+
+  <div class="prose fade-in">
+    <p>All three models use a <strong>Hybrid Mamba-Transformer MoE</strong> architecture — one of only two labs building at this scale with Mamba (the other being Mistral). Mamba handles long-range sequence processing with linear-time complexity, while Transformer attention layers act as "global anchors" for precise recall. The result: a 1-million-token context window that doesn't require the memory of a small data centre. The MoE routing means 550B parameters of knowledge activated at the cost of 55B parameters per token.</p>
+    <p>The open-source-but-you-need-a-cluster trap is intentional. Nemotron 3 Ultra is genuinely free and genuinely open (weights, training data, training recipes all published). It's also genuinely impossible to run at full speed without NVIDIA H100s or better. NVIDIA publishes the recipe. NVIDIA sells the kitchen.</p>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 The Geopolitical Angle</div>
+    <p>The open-source LLM race has become a US-China contest. DeepSeek, Qwen, Kimi — Chinese labs dominate the open-weight leaderboard. If the only competitive US option is expensive proprietary APIs, enterprises globally may gravitate to cheap Chinese models. <strong>Nemotron is partially a geopolitical hedge dressed as a research project.</strong> NVIDIA — an American company in the middle of the US-China chip war — has enormous strategic interest in ensuring excellent, free, US-origin open models exist. Jensen is playing geopolitical defence using software.</p>
+  </div>
+
+  <div class="chart-wrap fade-in">
+    <div class="chart-title">Nemotron 3 — Intelligence vs Throughput Trade-offs</div>
+    <canvas id="nemotronChart" height="220"></canvas>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 8: FULL STACK -->
+<section class="section fade-in" id="fullstack">
+  <p class="section-eyebrow">Section 08</p>
+  <h2 class="section-title">The Full Stack Play</h2>
+  <p class="section-tagline">Jensen doesn't talk about chips anymore. He talks about AI factories. The tokens are the product.</p>
+
+  <blockquote class="fade-in">
+    "Future data centres will be factories that produce tokens. The number of tokens you can produce determines how much revenue your factory generates. We're going to take our token generation rate from 2 million per second to 700 million. This is the power of extreme co-design."
+    <cite>— Jensen Huang, GTC 2026</cite>
+  </blockquote>
+
+  <div class="table-wrap fade-in">
+    <table>
+      <tr><th>Layer</th><th>NVIDIA Product</th><th>What It Does</th></tr>
+      <tr><td><strong>Physical facility</strong></td><td>Omniverse DSX</td><td style="color:var(--text-secondary)">Digital twin to simulate the data centre building before pouring concrete</td></tr>
+      <tr><td><strong>Networking</strong></td><td>Spectrum-X, InfiniBand, NVLink</td><td style="color:var(--text-secondary)">Cables and switches connecting GPUs inside and between servers</td></tr>
+      <tr><td><strong>Compute</strong></td><td>H100, B200, Vera Rubin</td><td style="color:var(--text-secondary)">The GPUs — the machinery in the factory</td></tr>
+      <tr><td><strong>Server systems</strong></td><td>HGX, DGX, NVL72</td><td style="color:var(--text-secondary)">Pre-assembled GPU servers and rack-scale systems</td></tr>
+      <tr><td><strong>OS layer</strong></td><td>CUDA, CUDA-X libraries</td><td style="color:var(--text-secondary)">The fundamental programming layer above hardware</td></tr>
+      <tr><td><strong>AI frameworks</strong></td><td>NeMo, RAPIDS</td><td style="color:var(--text-secondary)">Training, fine-tuning, data preparation</td></tr>
+      <tr><td><strong>Inference</strong></td><td>TensorRT-LLM, Triton</td><td style="color:var(--text-secondary)">Making models fast and efficient for production</td></tr>
+      <tr><td><strong>Deployment</strong></td><td>NIM</td><td style="color:var(--text-secondary)">Pre-built containers — 5 minutes to production</td></tr>
+      <tr><td><strong>Enterprise</strong></td><td>NVIDIA AI Enterprise</td><td style="color:var(--text-secondary)">Managed, supported, secure suite for organisations</td></tr>
+      <tr><td><strong>Cloud</strong></td><td>DGX Cloud</td><td style="color:var(--text-secondary)">Renting NVIDIA's GPU clusters through AWS, Azure, GCP, Oracle</td></tr>
+      <tr><td><strong>Templates</strong></td><td>NVIDIA Blueprints</td><td style="color:var(--text-secondary)">Pre-built AI application architectures for specific industries</td></tr>
+      <tr><td><strong>Models</strong></td><td>Nemotron</td><td style="color:var(--text-secondary)">The AI that runs on all of the above — and sells more of it</td></tr>
+    </table>
+  </div>
+
+  <div class="chart-wrap fade-in">
+    <div class="chart-title">NVIDIA Revenue — From Gaming to AI Factory (FY)</div>
+    <canvas id="revenueChart" height="200"></canvas>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 The McDonald's Analogy</div>
+    <p>McDonald's doesn't just sell beef patties. They sell the brand, the recipe, the kitchen layout, the training programme, the supply chain, and the store design. You open a McDonald's, not a burger restaurant. <strong>NVIDIA Blueprints are the kitchen design and the recipe. NVIDIA AI Enterprise is the franchise licence. DGX Cloud is the commissary. NIM is the cooking equipment. Nemotron is the secret sauce.</strong> You're not building an AI application. You're opening an NVIDIA franchise.</p>
+  </div>
+
+  <div class="prose fade-in">
+    <p><strong>Sovereign AI</strong> is the wildest customer segment. Entire countries are buying NVIDIA hardware to build national AI infrastructure. France, Italy, Switzerland, Singapore, India, Saudi Arabia, Japan, Germany — every major economy is buying DGX SuperPOD solutions to build sovereign AI capability. Jensen meets heads of state the way Boeing's CEO meets defence ministers. The DGX SuperPOD is a national infrastructure project. Once a country's national AI runs on NVIDIA, it runs on NVIDIA for a generation. The switching cost is literally geopolitical.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 9: CHINA -->
+<section class="section fade-in" id="china">
+  <p class="section-eyebrow">Section 09</p>
+  <h2 class="section-title">The China Geopolitics Shitshow</h2>
+  <p class="section-tagline">Export controls, smuggled H100s, Huawei building their own GPU, DeepSeek training on allegedly banned chips, and Jensen nearly losing his composure.</p>
+
+  <blockquote class="fade-in">
+    "NVIDIA is the most important company in AI. It is also the most important company in the most important geopolitical conflict of our time. Jensen didn't sign up for this. He signed up to make Mario Kart look better."
+    <cite>— Titus, 2026</cite>
+  </blockquote>
+
+  <div class="export-timeline fade-in">
+    <div class="export-row ban">
+      <div class="export-year">Aug 2022</div>
+      <div class="export-chip">A100, H100</div>
+      <div class="export-event">Biden bans AI chips to China overnight. NVIDIA had $400M in expected China sales suddenly uncertain. Jensen goes engineering.</div>
+    </div>
+    <div class="export-row approve">
+      <div class="export-year">Late 2022</div>
+      <div class="export-chip">H800, A800</div>
+      <div class="export-event">NVIDIA engineers the H800 — same arithmetic as H100, but NVLink bandwidth crippled to 300 GB/s. Falls just below the export threshold. Technically legal.</div>
+    </div>
+    <div class="export-row ban">
+      <div class="export-year">Oct 2023</div>
+      <div class="export-chip">H800, A800, RTX 4090</div>
+      <div class="export-event">Washington notices. Bans the workarounds AND consumer RTX 4090 cards. NVIDIA engineers the H20 — only 15% of H200's arithmetic power. Lobotomised but legal.</div>
+    </div>
+    <div class="export-row chaos">
+      <div class="export-year">Jan 2025</div>
+      <div class="export-chip">H20, DeepSeek V3</div>
+      <div class="export-event">Biden's AI Diffusion Rule tightens global controls. DeepSeek V3 launches — GPT-4 performance trained for $5.6M on crippled H800s. NVIDIA loses $589B in market cap in one day.</div>
+    </div>
+    <div class="export-row ban">
+      <div class="export-year">Apr 2025</div>
+      <div class="export-chip">H20 banned</div>
+      <div class="export-event">Trump bans even the crippled H20. NVIDIA takes $4.5B charge from excess inventory. Jensen "nearly lost composure" when pressed: "You're not talking to someone who woke up a loser."</div>
+    </div>
+    <div class="export-row approve">
+      <div class="export-year">Jul 2025</div>
+      <div class="export-chip">H20 approved</div>
+      <div class="export-event">Trump reverses the H20 ban. H20 sales approved with license requirement. Three months of chaos for no net change.</div>
+    </div>
+    <div class="export-row approve">
+      <div class="export-year">Dec 2025</div>
+      <div class="export-chip">H200 approved</div>
+      <div class="export-event">Trump approves H200 sales to China — with 25% tariff and per-deal approval. NVIDIA restarts H200 production. ~75K units cleared for Alibaba, Tencent, ByteDance.</div>
+    </div>
+    <div class="export-row ban">
+      <div class="export-year">May 2026</div>
+      <div class="export-chip">Zero deliveries</div>
+      <div class="export-event">Despite US approval, China blocks H200 imports to protect Huawei. Beijing also bans RTX 5090D in retaliation. Jensen joins Trump's China state visit. Still no chips shipped.</div>
+    </div>
+  </div>
+
+  <!-- Mobile version -->
+  <div class="export-mobile fade-in">
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Aug 2022</div>
+      <div class="export-mobile-chip">A100, H100 banned</div>
+      <div class="export-mobile-event">Biden bans AI chips overnight. $400M in expected China sales suddenly illegal.</div>
+    </div>
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Late 2022</div>
+      <div class="export-mobile-chip">H800, A800 (workaround)</div>
+      <div class="export-mobile-event">Same arithmetic as H100 but crippled NVLink. Falls below export threshold. Technically legal.</div>
+    </div>
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Oct 2023</div>
+      <div class="export-mobile-chip">All workarounds banned</div>
+      <div class="export-mobile-event">Washington bans H800, A800, RTX 4090. NVIDIA engineers H20 — only 15% of H200's compute.</div>
+    </div>
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Jan 2025</div>
+      <div class="export-mobile-chip">DeepSeek V3 shock</div>
+      <div class="export-mobile-event">GPT-4 performance for $5.6M on crippled chips. NVIDIA loses $589B market cap in one day.</div>
+    </div>
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Apr 2025</div>
+      <div class="export-mobile-chip">H20 banned, $4.5B charge</div>
+      <div class="export-mobile-event">Trump bans the H20. Jensen "nearly lost composure." NVIDIA takes historic write-down.</div>
+    </div>
+    <div class="export-mobile-item">
+      <div class="export-mobile-year">Dec 2025 – May 2026</div>
+      <div class="export-mobile-chip">H200 approved → China blocks it</div>
+      <div class="export-mobile-event">US approves H200 sales. China instructs domestic firms not to buy. Zero deliveries. Jensen joins Trump's China trip. Still nothing shipped.</div>
+    </div>
+  </div>
+
+  <div class="cards-grid fade-in">
+    <div class="card">
+      <div class="card-icon">🔬</div>
+      <div class="card-title">DeepSeek's H100 Problem</div>
+      <div class="card-text">DeepSeek R1 reportedly trained on 50,000 GPUs — including 10,000 H100s. The H100 has never been legally available in China. If true, that's a US law violation. DeepSeek would have incentive to conceal it. The DoJ investigation is ongoing.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏗️</div>
+      <div class="card-title">Huawei Ascend</div>
+      <div class="card-text">Ascend 910C delivers ~60% of H100 inference performance. Not competitive for training — DeepSeek tried, had training failures, reverted to NVIDIA. But for inference at China scale? Increasingly viable. CloudMatrix 384 interconnects 384 Ascend chips and rivals NVIDIA rack-scale systems on aggregate throughput.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚠️</div>
+      <div class="card-title">Jensen's Real Fear</div>
+      <div class="card-text">"If future AI models are optimised in a very different way than the American tech stack, and AI diffuses out into the rest of the world with Chinese standards, China will become superior to the US." — Dwarkesh Podcast, May 2026. Not about hardware. About the CANN software ecosystem replacing CUDA in the developing world.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">DeepSeek V4 — The Migration</div>
+      <div class="card-text">V4 spent months migrating from CUDA to Huawei's CANN framework. Had training failures. Reverted to NVIDIA for training, used Huawei for inference. Now shipping on Huawei Ascend 950PR. Qwen, GLM, and others all adding first-class CANN support. The ecosystem migration is real and accelerating.</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap fade-in">
+    <div class="chart-title">US vs China AI Hardware Gap (Performance Index, H100 = 100)</div>
+    <canvas id="chinaChart" height="200"></canvas>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 10: COMPETITORS -->
+<section class="section fade-in" id="competitors">
+  <p class="section-eyebrow">Section 10</p>
+  <h2 class="section-title">The Competitors</h2>
+  <p class="section-tagline">Every year since 2019, someone has announced the NVIDIA killer. Every year, NVIDIA ships a faster chip.</p>
+
+  <div class="competitor-bars fade-in">
+    <div class="comp-row">
+      <div class="comp-name"><span>NVIDIA</span><span class="comp-pct">86% data centre revenue</span></div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:86%;background:var(--green)"></div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name"><span>AMD</span><span class="comp-pct">14% and growing</span></div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:14%;background:#ff6b6b"></div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name"><span>Google TPUs</span><span class="comp-pct">Internal use only</span></div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:5%;background:#4285f4"></div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name"><span>AWS Trainium</span><span class="comp-pct">Growing in AWS ecosystem</span></div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:3%;background:#ff9900"></div></div>
+    </div>
+    <div class="comp-row">
+      <div class="comp-name"><span>Huawei Ascend</span><span class="comp-pct">China market only (rapidly growing)</span></div>
+      <div class="comp-bar-wrap"><div class="comp-bar" style="width:8%;background:#ff4444"></div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap fade-in">
+    <table>
+      <tr><th>Competitor</th><th>Best Case</th><th>Limitation</th><th>Verdict</th></tr>
+      <tr>
+        <td><strong>AMD MI355X</strong></td>
+        <td style="color:var(--text-secondary)">192GB HBM3 (2.4× H100). 25–40% cheaper per token for inference. Meta committed 6 gigawatts. MLPerf results within single-digit % of B200.</td>
+        <td style="color:var(--text-secondary)">ROCm is 18 years behind CUDA. No FlashAttention 3. No TensorRT equivalent. Custom CUDA kernels all need porting.</td>
+        <td><span class="badge badge-yellow">Real but limited</span></td>
+      </tr>
+      <tr>
+        <td><strong>Google TPUs</strong></td>
+        <td style="color:var(--text-secondary)">Matches H100 for Google's specific transformer workloads. Powers all Gemini training. 83× better performance per watt than CPU.</td>
+        <td style="color:var(--text-secondary)">Only on Google Cloud. Requires JAX/TensorFlow. Zero third-party software ecosystem. Can't buy them.</td>
+        <td><span class="badge badge-blue">If you're Google</span></td>
+      </tr>
+      <tr>
+        <td><strong>AWS Trainium 2</strong></td>
+        <td style="color:var(--text-secondary)">30–50% cheaper than H100 for supported models. Deep SageMaker integration. AWS subsidises adoption aggressively.</td>
+        <td style="color:var(--text-secondary)">Requires recompilation with Neuron SDK. Not CUDA compatible. Most teams don't rewrite. Works for standard transformers only.</td>
+        <td><span class="badge badge-yellow">AWS ecosystem only</span></td>
+      </tr>
+      <tr>
+        <td><strong>Huawei Ascend</strong></td>
+        <td style="color:var(--text-secondary)">60–80% of H100 inference perf. CloudMatrix 384 competitive at rack scale. Chinese AI ecosystem rapidly migrating to CANN. $12B Huawei chip revenue in 2026.</td>
+        <td style="color:var(--text-secondary)">Can't export beyond China. Training stability failures (DeepSeek R2). CANN is years behind CUDA. No global developer ecosystem.</td>
+        <td><span class="badge badge-red">China only (for now)</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="callout fade-in">
+    <div class="callout-label">🔶 The Real Threat Nobody Names</div>
+    <p>The hyperscalers — Google, Meta, Amazon, Microsoft — are quietly building themselves off NVIDIA for their own workloads. Google's TPUs power Gemini. Amazon's Trainium powers internal training. Meta is designing custom silicon. If the biggest AI buyers stop needing NVIDIA for their own training, NVIDIA becomes a supplier to enterprises and governments — still enormous, but slower growing and more cyclical. The most dangerous competitor isn't AMD. It's the hyperscaler's internal chip team.</p>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SECTION 11: VERDICT -->
+<section class="section fade-in" id="verdict">
+  <p class="section-eyebrow">Section 11</p>
+  <h2 class="section-title">The Honest Verdict</h2>
+  <p class="section-tagline">Bull case, bear case, and Titus's take on the company that owns the engine underneath all of AI.</p>
+
+  <div class="verdict-grid fade-in">
+    <div class="verdict-card bull">
+      <div class="verdict-card-title">🟢 The Bull Case</div>
+      <div class="verdict-point">Owns the infrastructure layer underneath ALL of AI — Claude, GPT, Gemini, DeepSeek all run on Jensen's silicon</div>
+      <div class="verdict-point">CUDA moat compounds with every paper published, course taught, model trained — switching costs grow yearly</div>
+      <div class="verdict-point">Full-stack play: hardware → software → models → factory design → sovereign nation customers</div>
+      <div class="verdict-point">Revenue trajectory toward $1T. Gross margins above 70% — approaching software company economics</div>
+      <div class="verdict-point">Nemotron makes their hardware look even better — the models are co-designed with the chips</div>
+      <div class="verdict-point">Sovereign AI means governments are customers with effectively unlimited budget and generation-long lock-in</div>
+      <div class="verdict-point">Annual chip cadence (Blackwell → Vera Rubin → Feynman) means always 2 years ahead</div>
+    </div>
+    <div class="verdict-card bear">
+      <div class="verdict-card-title">🔴 The Bear Case</div>
+      <div class="verdict-point">Hyperscalers building custom silicon for own workloads — Google TPUs, AWS Trainium, Meta silicon — biggest customers reducing NVIDIA dependency</div>
+      <div class="verdict-point">China market collapsed: from ~25% of data centre revenue to near-zero, frozen in regulatory limbo</div>
+      <div class="verdict-point">CUDA showing age at frontier — researchers dropping into PTX assembly, suggesting the abstraction is cracking</div>
+      <div class="verdict-point">Chinese CANN ecosystem migration is real — if DeepSeek-class models spread globally on Huawei infra, parallel AI world emerges</div>
+      <div class="verdict-point">Export control whiplash makes China revenue unpredictable — $4.5B charge in one quarter</div>
+      <div class="verdict-point">Geopolitical football between two superpowers — policy decisions outside Jensen's control determine billions in revenue</div>
+    </div>
+  </div>
+
+  <blockquote class="fade-in" style="margin-top:2.5rem">
+    "NVIDIA is the most important company in AI. Not the most important AI company — that's a different category. But the company whose decisions most determine what AI infrastructure looks like, what it costs, who can access it, and how fast it improves: that's NVIDIA. The Denny's dishwasher is now in the infrastructure business of civilisation. The tattoo on Jensen's shoulder still says NVIDIA. It's worth rather more than the $100 stock price that earned it."
+    <cite>— Titus, 2026</cite>
+  </blockquote>
+
+  <div class="diagram-container fade-in" style="margin-top:2rem">
+    <div class="diagram-title">The 30-Year Compounding Play</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;text-align:center">
+      <div style="padding:1rem;border-right:1px solid var(--border)">
+        <div style="font-family:var(--display);font-weight:700;color:var(--green);font-size:0.9rem">1999</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem">Named the GPU category. Everyone else plays by NVIDIA's rules.</div>
+      </div>
+      <div style="padding:1rem;border-right:1px solid var(--border)">
+        <div style="font-family:var(--display);font-weight:700;color:var(--green);font-size:0.9rem">2001</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem">Xbox deal. Trained a generation of developers on NVIDIA architecture.</div>
+      </div>
+      <div style="padding:1rem;border-right:1px solid var(--border)">
+        <div style="font-family:var(--display);font-weight:700;color:var(--green);font-size:0.9rem">2006</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem">CUDA. Free steering wheel for the Ferrari. Refused AMD acquisition.</div>
+      </div>
+      <div style="padding:1rem;border-right:1px solid var(--border)">
+        <div style="font-family:var(--display);font-weight:700;color:var(--green);font-size:0.9rem">2012</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem">AlexNet. The accidental AI pivot. A bedroom in Toronto changed everything.</div>
+      </div>
+      <div style="padding:1rem">
+        <div style="font-family:var(--display);font-weight:700;color:var(--green);font-size:0.9rem">2025</div>
+        <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.3rem">Free LLMs that require GPU clusters. Same play as CUDA. Again.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NVIDIA 101</div>
+  <p style="margin-bottom:0.5rem">The Company That Owns the Engine Underneath All of AI</p>
+  <p>Written <strong style="color:var(--green)">for Titus</strong> · June 2026 · Written by chatting, not lecturing</p>
+  <p style="margin-top:1rem;color:var(--text-dim)">Built with Claude · All opinions Titus's · No GPUs were harmed in the making of this document</p>
+</footer>
+
+<script>
+// ── GPU CANVAS ANIMATION ──
+const canvas = document.getElementById('gpu-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const COLS = 60, ROWS = 35;
+const cells = Array.from({length: ROWS * COLS}, () => ({ active: false, brightness: 0 }));
+
+function wave(t) {
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      const wave1 = Math.sin((c / COLS * Math.PI * 3) + t * 0.8) * 0.5 + 0.5;
+      const wave2 = Math.sin((r / ROWS * Math.PI * 2) + t * 0.5) * 0.5 + 0.5;
+      const combined = wave1 * wave2;
+      cells[idx].brightness = combined > 0.6 ? combined : 0;
+    }
+  }
+}
+
+function drawGrid() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const cw = canvas.width / COLS, ch = canvas.height / ROWS;
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = cells[r * COLS + c];
+      if (cell.brightness > 0) {
+        ctx.fillStyle = `rgba(118,185,0,${cell.brightness * 0.8})`;
+        ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+      }
+    }
+  }
+}
+
+let t = 0;
+function animate() {
+  t += 0.015;
+  wave(t);
+  drawGrid();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ── GPU CORE ANIMATION ──
+const gpuGrid = document.getElementById('gpu-core-grid');
+if (gpuGrid) {
+  const coreCount = 100;
+  const coreEls = [];
+  for (let i = 0; i < coreCount; i++) {
+    const el = document.createElement('div');
+    el.className = 'core gpu-core';
+    el.textContent = '·';
+    gpuGrid.appendChild(el);
+    coreEls.push(el);
+  }
+  function animateCores() {
+    coreEls.forEach((el, i) => {
+      const delay = (i * 37) % 1000;
+      setTimeout(() => {
+        el.classList.add('active');
+        setTimeout(() => el.classList.remove('active'), 200);
+      }, delay % 600);
+    });
+    setTimeout(animateCores, 700);
+  }
+  animateCores();
+}
+
+// ── NAV HAMBURGER ──
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+  hamburger.textContent = mobileMenu.classList.contains('open') ? '✕' : '☰';
+});
+function closeMobile() {
+  mobileMenu.classList.remove('open');
+  hamburger.textContent = '☰';
+}
+
+// ── SECTION PROGRESS DOTS ──
+const sections = ['hero','origin','gpu','cuda','hardware','software','nim','nemotron','fullstack','china','competitors','verdict'];
+const dotsContainer = document.getElementById('progress-dots');
+const dots = sections.map(id => {
+  const d = document.createElement('div');
+  d.className = 'progress-dot';
+  d.title = id;
+  d.addEventListener('click', () => document.getElementById(id)?.scrollIntoView({behavior:'smooth'}));
+  dotsContainer.appendChild(d);
+  return d;
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const idx = sections.indexOf(entry.target.id);
+      dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+// ── FADE IN ON SCROLL ──
+const fadeEls = document.querySelectorAll('.fade-in');
+const fadeObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+fadeEls.forEach(el => fadeObserver.observe(el));
+
+// ── CHARTS ──
+Chart.defaults.color = '#888';
+Chart.defaults.borderColor = '#2a2a2a';
+
+// Revenue Chart
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: ['FY2020','FY2021','FY2022','FY2023','FY2024','FY2025'],
+    datasets: [
+      { label: 'Gaming', data: [6.5, 7.8, 12.5, 9.1, 10.4, 11.0], backgroundColor: 'rgba(80,120,255,0.6)', borderColor: '#5080ff', borderWidth: 1 },
+      { label: 'Data Centre', data: [3.0, 6.7, 11.0, 15.0, 47.5, 115.2], backgroundColor: 'rgba(118,185,0,0.7)', borderColor: '#76B900', borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => ` $${ctx.raw}B` } } },
+    scales: {
+      x: { grid: { color: '#2a2a2a' } },
+      y: { grid: { color: '#2a2a2a' }, ticks: { callback: v => `$${v}B` } }
+    }
+  }
+});
+
+// Nemotron Chart — bubble
+new Chart(document.getElementById('nemotronChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      { label: 'Nemotron Nano', data: [{ x: 3.3, y: 72, r: 14 }], backgroundColor: 'rgba(118,185,0,0.7)', borderColor: '#76B900' },
+      { label: 'Nemotron Super', data: [{ x: 7.5, y: 81, r: 22 }], backgroundColor: 'rgba(118,185,0,0.5)', borderColor: '#76B900' },
+      { label: 'Nemotron Ultra', data: [{ x: 6.0, y: 91, r: 32 }], backgroundColor: 'rgba(118,185,0,0.3)', borderColor: '#76B900' },
+      { label: 'Qwen3.5-122B', data: [{ x: 1.0, y: 87, r: 22 }], backgroundColor: 'rgba(255,100,100,0.4)', borderColor: '#ff6464' },
+      { label: 'Kimi K2.6', data: [{ x: 0.8, y: 95, r: 28 }], backgroundColor: 'rgba(255,200,0,0.4)', borderColor: '#ffc800' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: throughput ${ctx.raw.x}× | score ${ctx.raw.y}` } } },
+    scales: {
+      x: { title: { display: true, text: 'Relative Throughput (vs baseline)' }, grid: { color: '#2a2a2a' } },
+      y: { title: { display: true, text: 'Intelligence Score' }, grid: { color: '#2a2a2a' } }
+    }
+  }
+});
+
+// China hardware gap
+new Chart(document.getElementById('chinaChart'), {
+  type: 'line',
+  data: {
+    labels: ['2022','2023','2024','2025','2026','2027 (proj)'],
+    datasets: [
+      { label: 'US Best (NVIDIA)', data: [100, 300, 450, 700, 1200, 2000], borderColor: '#76B900', backgroundColor: 'rgba(118,185,0,0.1)', tension: 0.4, fill: true },
+      { label: 'China Available (Legal)', data: [30, 35, 20, 18, 22, 30], borderColor: '#ffc800', backgroundColor: 'rgba(255,200,0,0.1)', tension: 0.4, fill: true },
+      { label: 'Huawei Domestic', data: [10, 20, 35, 55, 80, 120], borderColor: '#ff6b6b', backgroundColor: 'rgba(255,107,107,0.1)', tension: 0.4, fill: true }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { grid: { color: '#2a2a2a' } },
+      y: { grid: { color: '#2a2a2a' }, title: { display: true, text: 'Performance Index (A100 = 30)' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
